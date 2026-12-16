@@ -1,0 +1,16 @@
+KURULUM SIRASI
+
+1) GitHub deposuna bu paketteki index.html, galeri.html, oyun.html, style.css, auth.js, gallery.js ve supabase-config.js dosyalarını yükleyin. Mevcut ikili_savas_3d_test.html dosyasını SİLMEYİN.
+2) Supabase hesabında yeni proje oluşturun.
+3) Authentication > Users bölümünden iki kullanıcıyı elle ekleyin:
+   - beytullah@husnabeytullah.com
+   - husna@husnabeytullah.com
+   Her kullanıcıya ilgili kişinin doğum tarihi kodunu parola olarak belirleyin ve e-postayı confirmed/verified yapın.
+   Parolalar kaynak koda yazılmaz; Supabase Auth'ta saklanır.
+4) Project Settings > API bölümünden Project URL ve anon/public key değerlerini alın. supabase-config.js içindeki yer tutuculara yazın. service_role key'i ASLA kullanmayın.
+5) SQL Editor'de supabase-kurulum.sql dosyasının içeriğini çalıştırın.
+6) Storage bucket 'ortak-galeri' oluşturulur; SQL politikaları iki giriş yapmış kullanıcının ortak fotoğrafları okumasına izin verir.
+7) GitHub Pages dağıtımının tamamlanmasını bekleyip siteyi açın.
+
+Oturum sessionStorage'da tutulur: aynı tarayıcı sekmesinde sayfalar arasında geçişte giriş korunur; yeni oturum/sekmede yeniden giriş gerekir.
+Doğum tarihi parolaları kolay tahmin edilebilir; güçlü parolalar kadar güvenli değildir. İki hesap dışında kullanıcı oluşturma kapalı tutulmalıdır.
