@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>İkili Savaş - 3D Test</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#111923;color:#fff;font-family:system-ui,Arial;touch-action:none}canvas{display:block}
+#top{position:fixed;top:env(safe-area-inset-top);left:0;right:0;padding:10px;display:flex;gap:10px;justify-content:space-between;z-index:4;pointer-events:none}
+.panel{background:#101923d9;border:1px solid #ffffff30;border-radius:12px;padding:8px 10px;min-width:38%;font-size:12px}
+.name{font-weight:800;margin-bottom:5px}.bar{height:10px;background:#4b5159;border-radius:10px;overflow:hidden}.fill{height:100%;width:100%;background:#50d17a;transition:width .15s}
+#enemyFill{background:#ef5b5b}#message{position:fixed;top:82px;left:50%;transform:translateX(-50%);z-index:4;background:#101923c9;padding:7px 12px;border-radius:12px;font-size:12px;white-space:nowrap;pointer-events:none}
+#stick{position:fixed;left:22px;bottom:calc(25px + env(safe-area-inset-bottom));width:125px;height:125px;border:2px solid #ffffff60;background:#ffffff20;border-radius:50%;z-index:5;touch-action:none}
+#nub{position:absolute;width:48px;height:48px;left:36px;top:36px;border-radius:50%;background:#ffffffbd}
+#attack{position:fixed;right:23px;bottom:calc(34px + env(safe-area-inset-bottom));width:86px;height:86px;border-radius:50%;border:2px solid #ffffff90;background:#d94b43;color:white;font-weight:900;font-size:14px;z-index:5;touch-action:none}
+#look{position:fixed;right:0;top:110px;width:58%;height:45%;z-index:2;touch-action:none}
+#restart{position:fixed;right:12px;top:calc(95px + env(safe-area-inset-top));z-index:6;background:#172635;color:white;border:1px solid #ffffff50;border-radius:10px;padding:8px 10px}
+#overlay{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#071018c9;z-index:10;padding:22px}
+#card{max-width:340px;width:100%;background:#192a38;border:1px solid #ffffff30;border-radius:20px;padding:22px;text-align:center}
+#card h1{margin:0 0 8px}#card p{font-size:14px;line-height:1.5;color:#d0dbe2}
+button{cursor:pointer}#start{border:0;border-radius:12px;background:#f0b34f;color:#17232c;padding:13px 24px;font-weight:900;font-size:16px}
+#cross{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:3;font-size:22px;color:#ffffffbb;pointer-events:none}
+#weapon{position:fixed;right:7%;bottom:4%;width:105px;height:125px;z-index:3;pointer-events:none;transform:rotate(-13deg);filter:drop-shadow(4px 6px 3px #0009)}
+#weapon:before{content:"";position:absolute;width:24px;height:105px;left:44px;top:0;background:linear-gradient(90deg,#737f89,#e5edf1,#66717b);clip-path:polygon(40% 0,60% 0,100% 78%,50% 100%,0 78%)}
+#weapon:after{content:"";position:absolute;width:17px;height:40px;left:47px;top:83px;background:#68442d;border:3px solid #2d211a;border-radius:5px}
+@media(orientation:portrait){#message{top:76px}#weapon{right:4%;bottom:3%;transform:scale(.8) rotate(-13deg)}}
+</style>
+</head>
+<body>
+<div id="top">
+ <div class="panel"><div class="name">🔵 SEN · <span id="hp1">100</span> HP</div><div class="bar"><div class="fill" id="playerFill"></div></div></div>
+ <div class="panel"><div class="name">🔴 RAKİP · <span id="hp2">100</span> HP</div><div class="bar"><div class="fill" id="enemyFill"></div></div></div>
+</div>
+<div id="message">Sol joystick: hareket · Sağ alan: bakış · VUR: saldırı</div>
+<div id="cross">+</div><div id="look"></div><div id="weapon"></div>
+<div id="stick"><div id="nub"></div></div><button id="attack">VUR</button><button id="restart">Yenile</button>
+<div id="overlay"><div id="card"><h1>İkili Savaş</h1><p>Birinci şahıs 3D savaş prototipi.<br>Sol joystick ile hareket et, sağ tarafı sürükleyerek etrafa bak ve VUR düğmesiyle rakibe saldır. Rakibin canı da seninki de var.</p><button id="start">OYUNA BAŞLA</button></div></div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+if(!window.THREE){$('card').innerHTML='<h1>3D motor yüklenemedi</h1><p>İnternet bağlantını kontrol et. Bu oyun Three.js kütüphanesini çevrim içi yükler. Sayfayı yenileyip tekrar dene.</p><button id="retry" onclick="location.reload()">YENİLE</button>';return;}
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x9dc5d0);scene.fog=new THREE.Fog(0x9dc5d0,24,58);
+const camera=new THREE.PerspectiveCamera(75,innerWidth/innerHeight,.1,100);camera.position.set(0,1.65,5);
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.outputColorSpace=THREE.SRGBColorSpace;document.body.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xffffff,0x53654c,2));
+const sun=new THREE.DirectionalLight(0xffffff,2);sun.position.set(-8,16,8);sun.castShadow=true;scene.add(sun);
+const material=(c)=>new THREE.MeshStandardMaterial({color:c,roughness:.9});
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(70,70),material(0x648b58));floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
+const arena=new THREE.Mesh(new THREE.PlaneGeometry(18,18),material(0xb8a17c));arena.rotation.x=-Math.PI/2;arena.position.y=.012;scene.add(arena);
+function block(x,y,z,w,h,d,c){let m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material(c));m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;scene.add(m);return m}
+for(let i=-2;i<=2;i++){block(i*4,1,-10,3.7,2,.6,0x755b45);block(i*4,1,10,3.7,2,.6,0x755b45);block(-10,1,i*4,.6,2,3.7,0x755b45);block(10,1,i*4,.6,2,3.7,0x755b45)}
+for(const p of [[-5,-3],[5,-4],[-6,5],[6,4],[0,-7]])block(p[0],.65,p[1],2,1.3,1.2,0x80634b);
+// enemy avatar, visible from first person
+const enemy=new THREE.Group();scene.add(enemy);enemy.position.set(0,0,-7);
+const red=material(0xc94343),skin=material(0xffc69c),dark=material(0x27394a);
+let torso=new THREE.Mesh(new THREE.CapsuleGeometry(.42,.7,4,8),red);torso.position.y=1.05;torso.castShadow=true;enemy.add(torso);
+let head=new THREE.Mesh(new THREE.SphereGeometry(.3,12,10),skin);head.position.y=1.85;enemy.add(head);
+for(let x of [-.2,.2]){let leg=new THREE.Mesh(new THREE.CapsuleGeometry(.13,.48,3,6),dark);leg.position.set(x,.3,0);enemy.add(leg)}
+// first person view weapon: sword-like training blade built in camera space
+const weapon=new THREE.Group();camera.add(weapon);weapon.position.set(.48,-.42,-.75);weapon.rotation.set(-.15,0,-.22);
+const handle=new THREE.Mesh(new THREE.CylinderGeometry(.055,.07,.38,8),material(0x68452d));handle.rotation.z=-.12;handle.position.y=-.18;weapon.add(handle);
+const guard=new THREE.Mesh(new THREE.BoxGeometry(.42,.07,.09),material(0xb38a45));guard.position.y=.03;weapon.add(guard);
+const blade=new THREE.Mesh(new THREE.BoxGeometry(.16,.85,.055),new THREE.MeshStandardMaterial({color:0xcbd7df,metalness:.75,roughness:.25}));blade.position.y=.48;weapon.add(blade);
+const tip=new THREE.Mesh(new THREE.ConeGeometry(.113,.22,4),blade.material);tip.position.y=1.01;weapon.add(tip);
+let yaw=0,pitch=0,move={x:0,y:0},playerHP=100,enemyHP=100,started=false,ended=false,elapsed=0,attackCooldown=0,enemyHitCooldown=0,swing=0;
+const clock=new THREE.Clock();
+function updateBars(){$('hp1').textContent=Math.ceil(playerHP);$('hp2').textContent=Math.ceil(enemyHP);$('playerFill').style.width=Math.max(0,playerHP)+'%';$('enemyFill').style.width=Math.max(0,enemyHP)+'%'}
+function reset(){playerHP=enemyHP=100;enemy.position.set((Math.random()-.5)*5,0,-7);yaw=0;pitch=0;elapsed=0;ended=false;started=true;updateBars();$('overlay').style.display='none';$('message').textContent='Rakibe yaklaş ve VUR düğmesine bas!'}
+$('start').onclick=reset;$('restart').onclick=()=>{reset()};
+const stick=$('stick'),nub=$('nub');let joyPointer=null;
+function joy(e){let r=stick.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),l=Math.hypot(dx,dy),max=42;if(l>max){dx*=max/l;dy*=max/l}move.x=dx/max;move.y=dy/max;nub.style.transform=`translate(${dx}px,${dy}px)`}
+stick.addEventListener('pointerdown',e=>{joyPointer=e.pointerId;stick.setPointerCapture(joyPointer);joy(e)});
+stick.addEventListener('pointermove',e=>{if(e.pointerId===joyPointer)joy(e)});
+function joyUp(e){if(e.pointerId===joyPointer){joyPointer=null;move={x:0,y:0};nub.style.transform='translate(0,0)'}}
+stick.addEventListener('pointerup',joyUp);stick.addEventListener('pointercancel',joyUp);
+let lookPointer=null,lastX=0,lastY=0;
+$('look').addEventListener('pointerdown',e=>{lookPointer=e.pointerId;lastX=e.clientX;lastY=e.clientY;$('look').setPointerCapture(lookPointer)});
+$('look').addEventListener('pointermove',e=>{if(e.pointerId===lookPointer){yaw-=(e.clientX-lastX)*.006;pitch=THREE.MathUtils.clamp(pitch-(e.clientY-lastY)*.004,-.8,.8);lastX=e.clientX;lastY=e.clientY}});
+$('look').addEventListener('pointerup',e=>{if(e.pointerId===lookPointer)lookPointer=null});
+function finish(msg){ended=true;started=false;$('card').innerHTML='<h1>'+msg+'</h1><p>Senin canın: '+Math.max(0,Math.ceil(playerHP))+'<br>Rakibin canı: '+Math.max(0,Math.ceil(enemyHP))+'</p><button id="again">TEKRAR OYNA</button>';$('again').onclick=reset;$('overlay').style.display='flex'}
+function attack(){if(!started||ended||attackCooldown>0)return;attackCooldown=.55;swing=.24;let dx=enemy.position.x-camera.position.x,dz=enemy.position.z-camera.position.z,dist=Math.hypot(dx,dz);let forwardX=-Math.sin(yaw),forwardZ=-Math.cos(yaw);let dot=(dx*forwardX+dz*forwardZ)/(dist||1);if(dist<3.1&&dot>.25){enemyHP=Math.max(0,enemyHP-22);$('message').textContent='İsabet! Rakibin canı azaldı.';updateBars();if(enemyHP<=0)finish('KAZANDIN!')}}
+$('attack').addEventListener('pointerdown',e=>{e.preventDefault();attack()});
+function frame(){requestAnimationFrame(frame);let dt=Math.min(clock.getDelta(),.04);if(started&&!ended){elapsed+=dt;attackCooldown=Math.max(0,attackCooldown-dt);enemyHitCooldown=Math.max(0,enemyHitCooldown-dt);swing=Math.max(0,swing-dt);
+ const f=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw)),r=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));let v=r.clone().multiplyScalar(move.x).add(f.clone().multiplyScalar(-move.y));if(v.length()>1)v.normalize();camera.position.addScaledVector(v,dt*5.2);camera.position.x=THREE.MathUtils.clamp(camera.position.x,-8.8,8.8);camera.position.z=THREE.MathUtils.clamp(camera.position.z,-8.8,8.8);camera.position.y=1.65;
+ let to=new THREE.Vector3(camera.position.x-enemy.position.x,0,camera.position.z-enemy.position.z),dist=to.length();if(dist>.01){to.normalize();enemy.position.addScaledVector(to,dt*2.45);enemy.rotation.y=Math.atan2(to.x,to.z)}
+ if(dist<1.55&&enemyHitCooldown<=0){playerHP=Math.max(0,playerHP-9);enemyHitCooldown=.8;updateBars();$('message').textContent='Rakip sana vurdu! Uzaklaş!';if(playerHP<=0)finish('KAYBETTİN!')}
+ }
+ camera.rotation.order='YXZ';camera.rotation.y=yaw;camera.rotation.x=pitch;
+ weapon.rotation.x=-.15-(swing>0?Math.sin((.24-swing)/.24*Math.PI)*.9:0);weapon.rotation.z=-.22+(swing>0?Math.sin((.24-swing)/.24*Math.PI)*.35:0);
+ renderer.render(scene,camera)}
+frame();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+})();
+</script>
+</body></html>
