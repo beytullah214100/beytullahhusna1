@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#17121d">
+<title>Hüsna & Beytullah</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<section id="loginScreen" class="login-screen">
+  <div class="login-card">
+    <div class="heart">♡</div>
+    <div class="eyebrow">ÖZEL ALANINIZ</div>
+    <h1>Hüsna <span>&</span> Beytullah</h1>
+    <p class="muted">Devam etmek için profilini seç ve doğum tarihi kodunu gir.</p>
+    <div class="profiles">
+      <button class="profile selected" data-profile="beytullah">Beytullah</button>
+      <button class="profile" data-profile="husna">Hüsna</button>
+    </div>
+    <input id="pin" type="password" inputmode="numeric" maxlength="8" placeholder="Doğum tarihi kodu" autocomplete="off">
+    <button id="loginButton" class="primary">Giriş yap</button>
+    <p id="loginMessage" class="message"></p>
+  </div>
+</section>
+
+<main id="homeScreen" class="hidden">
+  <header class="top">
+    <a class="brand" href="index.html">♡ Hüsna <span>&</span> Beytullah</a>
+    <button id="logout" class="secondary small">Çıkış yap</button>
+  </header>
+  <section class="home">
+    <div class="eyebrow">BİRLİKTE</div>
+    <h2>Ortak alanınız.</h2>
+    <nav class="tiles">
+      <a class="tile gallery" href="galeri.html">
+        <span class="tile-icon">▧</span><strong>Galerimiz</strong>
+        <small>Fotoğraf ekle ve anılarımıza bak</small><span class="arrow">↗</span>
+      </a>
+      <a class="tile game" href="ikili_savas_kilic_animasyonlu.html">
+        <span class="tile-icon">⚔</span><strong>Oyunumuz</strong>
+        <small>3D savaş oyununa gir</small><span class="arrow">↗</span>
+      </a>
+    </nav>
+    <p id="welcome" class="muted"></p>
+  </section>
+  <footer>Hüsna & Beytullah</footer>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<script src="auth.js"></script>
+</body>
+</html>
