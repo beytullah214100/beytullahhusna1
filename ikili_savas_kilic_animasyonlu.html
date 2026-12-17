@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>HusnaBeytullah - Çevrim İçi Savaş</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#111923;color:#fff;font-family:system-ui,Arial;touch-action:none}canvas{display:block}
+#top{position:fixed;top:env(safe-area-inset-top);left:0;right:0;padding:9px;display:flex;gap:8px;justify-content:space-between;z-index:4;pointer-events:none}
+.panel{background:#101923df;border:1px solid #ffffff30;border-radius:12px;padding:8px 10px;width:48%;font-size:12px}
+.name{font-weight:800;margin-bottom:5px}.bar{height:10px;background:#4b5159;border-radius:10px;overflow:hidden}.fill{height:100%;width:100%;background:#50d17a;transition:width .15s}#enemyFill{background:#ef5b5b}
+#score{position:fixed;top:calc(57px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:4;background:#101923df;border:1px solid #ffffff30;border-radius:10px;padding:6px 13px;font-weight:900;font-size:14px;white-space:nowrap}
+#message{position:fixed;top:82px;left:50%;transform:translateX(-50%);z-index:4;background:#101923df;padding:7px 12px;border-radius:12px;font-size:12px;white-space:nowrap;max-width:94%;overflow:hidden}
+#stick{position:fixed;left:20px;bottom:calc(22px + env(safe-area-inset-bottom));width:125px;height:125px;border:2px solid #ffffff60;background:#ffffff20;border-radius:50%;z-index:5;touch-action:none}
+#nub{position:absolute;width:48px;height:48px;left:36px;top:36px;border-radius:50%;background:#ffffffbd}
+#attack{position:fixed;right:22px;bottom:calc(30px + env(safe-area-inset-bottom));width:86px;height:86px;border-radius:50%;border:2px solid #ffffff90;background:#d94b43;color:white;font-weight:900;font-size:14px;z-index:5;touch-action:none}
+#jump{position:fixed;right:122px;bottom:calc(42px + env(safe-area-inset-bottom));width:66px;height:66px;border-radius:50%;border:2px solid #ffffff90;background:#277dbb;color:white;font-weight:900;font-size:13px;z-index:5;touch-action:none}
+#look{position:fixed;right:0;top:110px;width:58%;height:45%;z-index:2;touch-action:none}
+#cross{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:3;font-size:22px;color:#ffffffbb;pointer-events:none}
+#weapon{display:none!important}
+#weapon:before{content:"";position:absolute;width:24px;height:105px;left:44px;top:0;background:linear-gradient(90deg,#737f89,#e5edf1,#66717b);clip-path:polygon(40% 0,60% 0,100% 78%,50% 100%,0 78%)}
+#weapon:after{content:"";position:absolute;width:17px;height:40px;left:47px;top:83px;background:#68442d;border:3px solid #2d211a;border-radius:5px}
+#restart{position:fixed;right:10px;top:calc(88px + env(safe-area-inset-top));z-index:6;background:#172635;color:white;border:1px solid #ffffff50;border-radius:10px;padding:7px 9px}
+#overlay{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#071018eF;z-index:10;padding:20px}
+#card{max-width:360px;width:100%;max-height:92%;overflow:auto;background:#192a38;border:1px solid #ffffff30;border-radius:20px;padding:20px;text-align:center}
+#card h1{margin:0 0 8px}#card p{font-size:14px;line-height:1.5;color:#d0dbe2}
+input,select{width:100%;padding:13px;margin:6px 0;border-radius:10px;border:1px solid #ffffff40;background:#0f1c27;color:white;font-size:16px}
+button{cursor:pointer}#join{border:0;border-radius:12px;background:#f0b34f;color:#17232c;padding:13px 20px;font-weight:900;font-size:16px;width:100%;margin-top:8px}
+.small{font-size:11px!important;color:#aab9c5!important}
+</style>
+</head>
+<body>
+<div id="top">
+ <div class="panel"><div class="name">🔵 <span id="myName">SEN</span> · <span id="hp1">100</span> HP</div><div class="bar"><div class="fill" id="playerFill"></div></div></div>
+ <div class="panel"><div class="name">🔴 <span id="otherName">RAKİP</span> · <span id="hp2">100</span> HP</div><div class="bar"><div class="fill" id="enemyFill"></div></div></div>
+</div>
+<div id="score">SKOR 0 - 0</div><div id="message">Oda kur veya oda koduyla katıl.</div>
+<div id="cross">+</div><div id="look"></div><div id="weapon"></div>
+<div id="stick"><div id="nub"></div></div><button id="jump">ZIPLA</button><button id="attack">VUR</button><button id="restart">MENÜ</button>
+<div id="overlay"><div id="card">
+<h1>⚔️ İkili Savaş</h1>
+<p>Biriniz oda kursun. Diğeri aynı oda kodunu girerek katılsın.</p>
+<select id="who"><option value="Beytullah">Beytullah</option><option value="Hüsna">Hüsna</option></select>
+<select id="weaponChoice"><option value="sword">⚔️ Kılıç</option><option value="axe">🪓 Balta</option><option value="spear">🔱 Mızrak</option><option value="slap">🖐️ Şaplak</option></select>
+<input id="room" maxlength="12" placeholder="Oda kodu (örn. BEYTO26)" autocomplete="off">
+<button id="join">ODA KUR / KATIL</button>
+<p class="small">İki oyuncu da aynı oda kodunu ve farklı isimleri kullanmalı. İnternet bağlantısı gerekir.</p>
+</div></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script src="supabase-config.js"></script>
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+const say=t=>$('message').textContent=t;
+if(!window.supabase||!window.SUPABASE_URL||!window.SUPABASE_ANON_KEY){say('Supabase bağlantı ayarları bulunamadı.');$('join').disabled=true;return}
+if(!window.THREE){say('3D motor yüklenemedi. İnterneti kontrol et.');return}
+const sb=window.supabase.createClient(window.SUPABASE_URL,window.SUPABASE_ANON_KEY);
+let channel=null,room='',name='Beytullah',peerName='Rakip',started=false,peerSeen=false;
+let myHP=100,enemyHP=100,yaw=0,pitch=0,move={x:0,y:0},attackCooldown=0,swing=0,remote={x:0,y:0,z:-5,yaw:0,weapon:'sword'},lastSend=0,hitFlash=0,sparks=[],jumpHeight=0,jumpVelocity=0;
+let myScore=0,peerScore=0,roundResolved=false,weaponType='sword',remoteWeaponType='sword',roundTimer=null;
+const obstacles=[];
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x9dc5d0);scene.fog=new THREE.Fog(0x9dc5d0,24,58);
+const camera=new THREE.PerspectiveCamera(75,innerWidth/innerHeight,.1,100);camera.position.set(0,1.65,5);
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.outputColorSpace=THREE.SRGBColorSpace;document.body.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xffffff,0x53654c,2));const sun=new THREE.DirectionalLight(0xffffff,2);sun.position.set(-8,16,8);sun.castShadow=true;scene.add(sun);
+const mat=c=>new THREE.MeshStandardMaterial({color:c,roughness:.9});
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(70,70),mat(0x648b58));floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
+const arena=new THREE.Mesh(new THREE.PlaneGeometry(18,18),mat(0xb8a17c));arena.rotation.x=-Math.PI/2;arena.position.y=.012;scene.add(arena);
+function block(x,y,z,w,h,d,c,shape='box'){let geo=shape==='cylinder'?new THREE.CylinderGeometry(w/2,w/2,h,12):shape==='rock'?new THREE.DodecahedronGeometry(1,0):new THREE.BoxGeometry(w,h,d);let m=new THREE.Mesh(geo,mat(c));m.position.set(x,y,z);if(shape==='rock')m.scale.set(w/2,h/2,d/2);m.castShadow=true;m.receiveShadow=true;scene.add(m);obstacles.push({minX:x-w/2,maxX:x+w/2,minZ:z-d/2,maxZ:z+d/2,height:h})}
+// Oyuncu yarıçapını hesaba katan X/Z eksenli çarpışma çözümü.
+function blocked(x,z){const r=.42;return obstacles.some(o=>{const overlaps=x+r>o.minX&&x-r<o.maxX&&z+r>o.minZ&&z-r<o.maxZ;const clearsByJump=jumpHeight>o.height+.05;return overlaps&&!clearsByJump})}
+function moveWithCollision(dx,dz){let nx=camera.position.x+dx;if(!blocked(nx,camera.position.z))camera.position.x=nx;let nz=camera.position.z+dz;if(!blocked(camera.position.x,nz))camera.position.z=nz;camera.position.x=THREE.MathUtils.clamp(camera.position.x,-8.8,8.8);camera.position.z=THREE.MathUtils.clamp(camera.position.z,-8.8,8.8)}
+function jump(){if(!started||jumpHeight>0.02)return;jumpVelocity=9.5}
+// Çeşitli boylarda surlar, kuleler, sütunlar ve kaya blokları. Bazıları oyuncudan uzundur.
+for(let i=-2;i<=2;i++){block(i*4,1.45,-10,3.7,2.9,.75,0x755b45);block(i*4,1.45,10,3.7,2.9,.75,0x755b45);block(-10,1.45,i*4,.75,2.9,3.7,0x755b45);block(10,1.45,i*4,.75,2.9,3.7,0x755b45)}
+block(-5,.8,-3,1.6,1.6,1.5,0x80634b,'rock');block(5,1.45,-4,1.25,2.9,1.25,0x746f68,'cylinder');block(-6,1.7,5,1.35,3.4,1.35,0x8a765c,'cylinder');block(6,.65,4,2.2,1.3,1.5,0x80634b);block(0,1.35,-7,1.1,2.7,1.1,0x8a765c,'cylinder');block(0,1.5,0,2.6,3,1.0,0x695847);block(-3,.75,2,1.4,1.5,1.4,0x6d5845,'rock');block(3,1.25,-1,1.1,2.5,1.1,0x807b70,'cylinder');
+function avatar(color){const g=new THREE.Group();const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.42,.7,4,8),mat(color));torso.position.y=1.05;torso.castShadow=true;g.add(torso);const head=new THREE.Mesh(new THREE.SphereGeometry(.3,12,10),mat(0xffc69c));head.position.y=1.85;g.add(head);for(let x of [-.2,.2]){let leg=new THREE.Mesh(new THREE.CapsuleGeometry(.13,.48,3,6),mat(0x27394a));leg.position.set(x,.3,0);g.add(leg)}scene.add(g);return g}
+const enemy=avatar(0xc94343);enemy.position.set(0,0,-5);
+const remoteWeapon=new THREE.Group();enemy.add(remoteWeapon);
+function buildWeapon(group,type){while(group.children.length)group.remove(group.children[0]);const metal=mat(type==='axe'?0xb9c4cb:0xcbd7df),wood=mat(0x68452d);const grip=new THREE.Mesh(new THREE.CylinderGeometry(.045,.055,.62,8),wood);grip.position.y=.12;group.add(grip);if(type==='slap'){const palm=new THREE.Mesh(new THREE.BoxGeometry(.34,.42,.13),new THREE.MeshStandardMaterial({color:0xd7a078,roughness:.8}));palm.position.y=.52;group.add(palm);for(let i=0;i<4;i++){const finger=new THREE.Mesh(new THREE.CylinderGeometry(.035,.04,.28,7),palm.material);finger.position.set(-.12+i*.08,.83,0);group.add(finger)}const thumb=new THREE.Mesh(new THREE.CylinderGeometry(.04,.05,.2,7),palm.material);thumb.rotation.z=-.8;thumb.position.set(.2,.55,0);group.add(thumb)}else if(type==='axe'){const head=new THREE.Mesh(new THREE.BoxGeometry(.55,.34,.12),metal);head.position.set(.22,.52,0);group.add(head)}else if(type==='spear'){const shaft=new THREE.Mesh(new THREE.CylinderGeometry(.025,.035,1.35,8),wood);shaft.position.y=.7;group.add(shaft);const point=new THREE.Mesh(new THREE.ConeGeometry(.12,.38,6),metal);point.position.y=1.55;group.add(point)}else{const blade=new THREE.Mesh(new THREE.BoxGeometry(.13,.9,.06),metal);blade.position.y=.62;group.add(blade);const tip=new THREE.Mesh(new THREE.ConeGeometry(.095,.2,4),metal);tip.position.y=1.17;group.add(tip)} }
+buildWeapon(remoteWeapon,'sword');remoteWeapon.position.set(.48,.9,.05);
+// Kamera önünde kılıç darbesini takip eden parlak kesiş izi
+const slashMat=new THREE.MeshBasicMaterial({color:0xdff7ff,transparent:true,opacity:0,side:THREE.DoubleSide,depthWrite:false});
+const slashCurve=new THREE.CatmullRomCurve3([new THREE.Vector3(-.7,.25,0),new THREE.Vector3(-.35,.55,0),new THREE.Vector3(.15,.62,0),new THREE.Vector3(.65,.25,0)]);
+const slash=new THREE.Mesh(new THREE.TubeGeometry(slashCurve,24,.025,6,false),slashMat);camera.add(slash);slash.position.set(.25,-.05,-1.12);
+function burst(at){for(let i=0;i<12;i++){const m=new THREE.Mesh(new THREE.SphereGeometry(.035,6,6),new THREE.MeshBasicMaterial({color:i%2?0xffd27a:0xffffff}));m.position.copy(at);scene.add(m);sparks.push({m,v:new THREE.Vector3((Math.random()-.5)*4,Math.random()*3,(Math.random()-.5)*4),life:.38})}}
+function flashEnemy(){hitFlash=.22;enemy.traverse(o=>{if(o.isMesh&&o.material&&o.material.emissive){o.material.emissive.setHex(0x661111)}})}
+const weapon=new THREE.Group();camera.add(weapon);weapon.position.set(.48,-.42,-.75);weapon.rotation.set(-.15,0,-.22);
+const handle=new THREE.Mesh(new THREE.CylinderGeometry(.055,.07,.38,8),mat(0x68452d));handle.rotation.z=-.12;handle.position.y=-.18;weapon.add(handle);
+const guard=new THREE.Mesh(new THREE.BoxGeometry(.42,.07,.09),mat(0xb38a45));guard.position.y=.03;weapon.add(guard);
+const blade=new THREE.Mesh(new THREE.BoxGeometry(.16,.85,.055),new THREE.MeshStandardMaterial({color:0xcbd7df,metalness:.75,roughness:.25}));blade.position.y=.48;weapon.add(blade);
+const tip=new THREE.Mesh(new THREE.ConeGeometry(.113,.22,4),blade.material);tip.position.y=1.01;weapon.add(tip);
+function setLocalWeapon(type){while(weapon.children.length)weapon.remove(weapon.children[0]);const wm=mat(type==='axe'?0xb9c4cb:0xcbd7df),wood=mat(0x68452d);const h=new THREE.Mesh(new THREE.CylinderGeometry(.055,.07,.42,8),wood);h.position.y=-.18;weapon.add(h);if(type==='slap'){const skin=new THREE.MeshStandardMaterial({color:0xd7a078,roughness:.8});const palm=new THREE.Mesh(new THREE.BoxGeometry(.38,.43,.14),skin);palm.position.y=.35;weapon.add(palm);for(let i=0;i<4;i++){const f=new THREE.Mesh(new THREE.CylinderGeometry(.035,.04,.27,7),skin);f.position.set(-.13+i*.085,.69,0);weapon.add(f)}const thumb=new THREE.Mesh(new THREE.CylinderGeometry(.04,.05,.2,7),skin);thumb.rotation.z=-.8;thumb.position.set(.22,.36,0);weapon.add(thumb)}else if(type==='axe'){const a=new THREE.Mesh(new THREE.BoxGeometry(.58,.38,.13),wm);a.position.y=.38;weapon.add(a)}else if(type==='spear'){const sh=new THREE.Mesh(new THREE.CylinderGeometry(.025,.035,1.25,8),wood);sh.position.y=.28;weapon.add(sh);const pt=new THREE.Mesh(new THREE.ConeGeometry(.13,.4,6),wm);pt.position.y=.98;weapon.add(pt)}else{const g=new THREE.Mesh(new THREE.BoxGeometry(.42,.07,.09),mat(0xb38a45));g.position.y=.03;weapon.add(g);const b=new THREE.Mesh(new THREE.BoxGeometry(.16,.85,.055),wm);b.position.y=.48;weapon.add(b);const t=new THREE.Mesh(new THREE.ConeGeometry(.113,.22,4),wm);t.position.y=1.01;weapon.add(t)}}
+$('weaponChoice').addEventListener('change',()=>{weaponType=$('weaponChoice').value;setLocalWeapon(weaponType);send('state',{name, x:camera.position.x,y:camera.position.y,z:camera.position.z,yaw,jumpHeight,weapon:weaponType})});
+function bars(){$('hp1').textContent=Math.ceil(myHP);$('hp2').textContent=Math.ceil(enemyHP);$('playerFill').style.width=Math.max(0,myHP)+'%';$('enemyFill').style.width=Math.max(0,enemyHP)+'%'}
+function scoreUI(){const b=name==='Beytullah'?myScore:peerScore;const h=name==='Hüsna'?myScore:peerScore;$('score').textContent='BEYTULLAH '+b+' - '+h+' HÜSNA'}
+function saveScore(){try{localStorage.setItem('fight-score-'+room,JSON.stringify({myScore,peerScore}))}catch(e){}}
+function finishRound(winner){if(roundResolved)return;roundResolved=true;started=false;if(winner===name)myScore++;else peerScore++;scoreUI();saveScore();send('round',{winner,score:{[name]:myScore,[peerName]:peerScore}});say((winner===name?'RAUNDU KAZANDIN! ':'RAUNDU KAYBETTİN! ')+'Skor '+myScore+' - '+peerScore);$('overlay').style.display='flex';$('card').innerHTML='<h1>'+(winner===name?'🏆 RAUNT SENİN':'RAUNT RAKİBİN')+'</h1><p>Skor: '+myScore+' - '+peerScore+'</p><p>Yeni raunt birkaç saniye içinde başlıyor. Odayı terk etmene gerek yok.</p><button id="nextRound" style="width:100%;padding:13px;border-radius:10px;background:#f0b34f">YENİ RAUNT</button>';$('nextRound').onclick=beginNextRound;clearTimeout(roundTimer);roundTimer=setTimeout(beginNextRound,3500)}
+function beginNextRound(){if(!roundResolved)return;roundResolved=false;myHP=enemyHP=100;bars();camera.position.set(name==='Beytullah'?-3:3,1.65,name==='Beytullah'?5:-5);yaw=name==='Beytullah'?0:Math.PI;pitch=0;enemy.position.set(0,0,-5);jumpHeight=jumpVelocity=0;attackCooldown=0;started=true;$('overlay').style.display='none';say('Yeni raunt başladı! Skor '+myScore+' - '+peerScore)}
+function send(event,payload){if(channel)channel.send({type:'broadcast',event,payload})}
+async function connect(){
+ name=$('who').value;room=$('room').value.trim().toUpperCase();weaponType=$('weaponChoice').value;setLocalWeapon(weaponType);buildWeapon(remoteWeapon,'sword');try{const saved=JSON.parse(localStorage.getItem('fight-score-'+room)||'null');if(saved){myScore=saved.myScore||0;peerScore=saved.peerScore||0}}catch(e){}scoreUI();
+ if(!room){alert('Bir oda kodu yaz.');return}
+ $('join').disabled=true;say('Odaya bağlanılıyor...');
+ channel=sb.channel('arena-'+room,{config:{broadcast:{self:false}}});
+ channel.on('broadcast',{event:'state'},({payload})=>{if(!payload||payload.name===name)return;peerSeen=true;peerName=payload.name;$('otherName').textContent=peerName;remote=payload;const nextWeapon=payload.weapon||'sword';if(nextWeapon!==remoteWeaponType){remoteWeaponType=nextWeapon;buildWeapon(remoteWeapon,remoteWeaponType)}});
+ channel.on('broadcast',{event:'round'},({payload})=>{if(!payload||roundResolved)return;const score=payload.score||{};myScore=score[name]??(payload.winner===peerName?0:myScore);peerScore=score[peerName]??(payload.winner===name?0:peerScore);if(payload.winner!==name&&payload.winner!==peerName)return;roundResolved=true;started=false;scoreUI();saveScore();say('Raunt bitti. Skor '+myScore+' - '+peerScore);$('overlay').style.display='flex';$('card').innerHTML='<h1>'+(payload.winner===name?'🏆 RAUNT SENİN':'RAUNT RAKİBİN')+'</h1><p>Skor: '+myScore+' - '+peerScore+'</p><p>Yeni raunt birkaç saniye içinde başlıyor.</p><button id="nextRound" style="width:100%;padding:13px;border-radius:10px;background:#f0b34f">YENİ RAUNT</button>';$('nextRound').onclick=beginNextRound;clearTimeout(roundTimer);roundTimer=setTimeout(beginNextRound,3500);});
+ channel.on('broadcast',{event:'hit'},({payload})=>{if(payload&&payload.target===name&&started){myHP=Math.max(0,myHP-(payload.damage||20));bars();say('Rakip sana vurdu!');if(myHP<=0)finishRound(peerName);}});
+ channel.on('broadcast',{event:'hello'},({payload})=>{if(payload&&payload.name!==name){peerSeen=true;peerName=payload.name;$('otherName').textContent=peerName;send('hello',{name})}});
+ const result=await channel.subscribe(status=>{if(status==='SUBSCRIBED'){started=true;$('overlay').style.display='none';camera.position.set(name==='Beytullah'?-3:3,1.65, name==='Beytullah'?5:-5);yaw=name==='Beytullah'?0:Math.PI;myHP=enemyHP=100;bars();scoreUI();say('Oda: '+room+' · Rakip bekleniyor...');send('hello',{name});}else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'){say('Bağlantı kurulamadı. Ayarları kontrol et.');$('join').disabled=false}});
+}
+$('join').onclick=connect;
+$('restart').onclick=()=>location.reload();
+const stick=$('stick'),nub=$('nub');let joyPointer=null;
+function joy(e){let r=stick.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),l=Math.hypot(dx,dy),max=42;if(l>max){dx*=max/l;dy*=max/l}move.x=dx/max;move.y=dy/max;nub.style.transform=`translate(${dx}px,${dy}px)`}
+stick.addEventListener('pointerdown',e=>{joyPointer=e.pointerId;stick.setPointerCapture(joyPointer);joy(e)});stick.addEventListener('pointermove',e=>{if(e.pointerId===joyPointer)joy(e)});
+function joyUp(e){if(e.pointerId===joyPointer){joyPointer=null;move={x:0,y:0};nub.style.transform='translate(0,0)'}}stick.addEventListener('pointerup',joyUp);stick.addEventListener('pointercancel',joyUp);
+let lookPointer=null,lastX=0,lastY=0;$('look').addEventListener('pointerdown',e=>{lookPointer=e.pointerId;lastX=e.clientX;lastY=e.clientY;$('look').setPointerCapture(lookPointer)});
+$('look').addEventListener('pointermove',e=>{if(e.pointerId===lookPointer){yaw-=(e.clientX-lastX)*.006;pitch=THREE.MathUtils.clamp(pitch-(e.clientY-lastY)*.004,-.8,.8);lastX=e.clientX;lastY=e.clientY}});
+$('look').addEventListener('pointerup',e=>{if(e.pointerId===lookPointer)lookPointer=null});
+function attack(){if(!started||attackCooldown>0)return;const spec={sword:{cool:.62,range:3.2,damage:20},axe:{cool:1.0,range:2.8,damage:32},spear:{cool:.82,range:4.3,damage:23},slap:{cool:.38,range:1.65,damage:10}}[weaponType];attackCooldown=spec.cool;swing=weaponType==='slap'?.24:.34;slashMat.opacity=weaponType==='slap'?.25:.95;let dx=enemy.position.x-camera.position.x,dz=enemy.position.z-camera.position.z,dist=Math.hypot(dx,dz),fx=-Math.sin(yaw),fz=-Math.cos(yaw),dot=(dx*fx+dz*fz)/(dist||1);if(dist<spec.range&&dot>.15){send('hit',{target:peerName,damage:spec.damage,from:name});enemyHP=Math.max(0,enemyHP-spec.damage);burst(enemy.position.clone().add(new THREE.Vector3(0,1.25,0)));flashEnemy();bars();say(weaponType==='slap'?'ŞAPLAK İSABET ETTİ!':'Silah darbesi rakibe ulaştı.');if(enemyHP<=0)finishRound(name)}else say('Menzilde rakip yok.')}
+$('attack').addEventListener('pointerdown',e=>{e.preventDefault();attack()});
+$('jump').addEventListener('pointerdown',e=>{e.preventDefault();jump()});
+const clock=new THREE.Clock();function frame(){requestAnimationFrame(frame);let dt=Math.min(clock.getDelta(),.04);if(started){
+ attackCooldown=Math.max(0,attackCooldown-dt);swing=Math.max(0,swing-dt);hitFlash=Math.max(0,hitFlash-dt);if(hitFlash===0)enemy.traverse(o=>{if(o.isMesh&&o.material&&o.material.emissive)o.material.emissive.setHex(0x000000)});for(let i=sparks.length-1;i>=0;i--){const q=sparks[i];q.life-=dt;q.m.position.addScaledVector(q.v,dt);q.v.y-=7*dt;q.m.scale.setScalar(Math.max(.01,q.life/.38));if(q.life<=0){scene.remove(q.m);q.m.geometry.dispose();q.m.material.dispose();sparks.splice(i,1)}}
+ const f=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw)),r=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));let v=r.clone().multiplyScalar(move.x).add(f.clone().multiplyScalar(-move.y));if(v.length()>1)v.normalize();moveWithCollision(v.x*dt*5.2,v.z*dt*5.2);if(jumpHeight>0||jumpVelocity>0){jumpHeight+=jumpVelocity*dt;jumpVelocity-=18*dt;if(jumpHeight<=0){jumpHeight=0;jumpVelocity=0}}camera.position.y=1.65+jumpHeight;
+ enemy.position.lerp(new THREE.Vector3(remote.x,0,remote.z),Math.min(1,dt*12));enemy.rotation.y=remote.yaw;
+ if(performance.now()-lastSend>65){lastSend=performance.now();send('state',{name,x:camera.position.x,y:camera.position.y,z:camera.position.z,yaw,jumpHeight,weapon:weaponType})}
+ }
+ camera.rotation.order='YXZ';camera.rotation.y=yaw;camera.rotation.x=pitch;
+ // Üç aşamalı savuruş: geriye hazırlık, hızlı kesiş, toparlanma
+ let phase=0,rx=0,rz=0,px=.48,py=-.42,pz=-.75;if(swing>0){phase=1-swing/.34;if(phase<.28){let t=phase/.28;rx=-.15-t*.72;rz=-.22-t*.62;px=.48-t*.18;py=-.42+t*.12}else if(phase<.68){let t=(phase-.28)/.40;let e=t*t*(3-2*t);rx=-.87+e*1.95;rz=-.84+e*1.62;px=.30+e*.34;py=-.30-e*.16}else{let t=(phase-.68)/.32;rx=1.08*(1-t)-.15*t;rz=.78*(1-t)-.22*t;px=.64*(1-t)+.48*t;py=-.46*(1-t)-.42*t}}weapon.rotation.set(rx,0,rz);weapon.position.set(px,py,pz);slashMat.opacity=Math.max(0,slashMat.opacity-dt*5.5);renderer.render(scene,camera)}
+frame();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+})();
+</script>
+</body></html>
